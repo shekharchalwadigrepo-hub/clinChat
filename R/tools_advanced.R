@@ -69,6 +69,39 @@ tool_barplot <- function(data) {
   )
 }
 
+tool_boxplot <- function(data) {
+  ellmer::tool(
+    fun = function(numeric_col, group_col = NULL) {
+      check <- validate_column(data, numeric_col, must_be_numeric = TRUE)
+      if (!check$ok) return(list(error = check$error))
+      
+      if (!is.null(group_col) && group_col != "") {
+        check2 <- validate_column(data, group_col)
+        if (!check2$ok) return(list(error = check2$error))
+      }
+      
+      x <- data[[numeric_col]]
+      result <- list(
+        type = "boxplot",
+        numeric_col = numeric_col,
+        group_col = group_col,
+        n = sum(!is.na(x)),
+        median = round(median(x, na.rm = TRUE), 2),
+        q1 = round(quantile(x, 0.25, na.rm = TRUE), 2),
+        q3 = round(quantile(x, 0.75, na.rm = TRUE), 2)
+      )
+      result$message <- "Boxplot summary generated"
+      result
+    },
+    name = "create_boxplot",
+    description = "Generate a boxplot summary of a numeric variable, optionally grouped.",
+    arguments = list(
+      numeric_col = ellmer::type_string("Numeric column to plot"),
+      group_col = ellmer::type_string("Optional grouping column", required = FALSE)
+    )
+  )
+}
+
 tool_filter <- function(data) {
   ellmer::tool(
     fun = function(expression) {

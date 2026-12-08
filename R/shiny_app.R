@@ -26,7 +26,7 @@
 #' }
 run_clinchat_app <- function(data,
                              system_prompt = NULL,
-                             provider = "openai/gpt-4o-mini",
+                             provider = NULL,
                              title = "Clinical Data Chat",
                              ...) {
   if (!requireNamespace("shiny", quietly = TRUE) ||
