@@ -80,18 +80,6 @@ create_clinical_chat <- function(data,
   chat_obj
 }
 
-  # Register clinical tools
-  tools <- clinical_tools(data)
-  for (t in tools) {
-    chat_obj$register_tool(t)
-  }
-
-  # Attach data as an attribute for convenience
-  attr(chat_obj, "clinical_data") <- data
-
-  chat_obj
-}
-
 #' Generate a list of tools for clinical data exploration
 #'
 #' @param data A data.frame.
