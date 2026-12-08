@@ -8,7 +8,8 @@
 #' @param system_prompt Character. System prompt for the model. Defaults to a
 #'   clinical analyst persona that emphasizes accuracy and privacy.
 #' @param provider Character or NULL. Provider string for [ellmer::chat()],
-#'   e.g. `"openai/gpt-4o-mini"`. If NULL, uses the default from ellmer.
+#'   e.g. `"openai/gpt-4o-mini"`. If NULL (default), uses a local Ollama model.
+#' @param model Character. Model name when using local Ollama (default `"llama3.2"`).
 #' @param ... Additional arguments passed to [ellmer::chat()].
 #'
 #' @return An ellmer Chat object with clinical tools registered.
@@ -27,14 +28,18 @@
 #' tools <- clinical_tools(data)
 #' length(tools)
 #'
-#' # Creating a chat object requires a configured LLM provider
+#' # Create a chat (requires a valid provider string)
 #' if (FALSE) {
-#'   chat <- create_clinical_chat(data, provider = "openai/gpt-4o-mini")
+#'   chat <- create_clinical_chat(
+#'     data,
+#'     provider = "openai/gpt-4o-mini"
+#'   )
 #'   # chat$chat("How many responders are there by sex?")
 #' }
 create_clinical_chat <- function(data,
                                  system_prompt = NULL,
                                  provider = NULL,
+                                 model = "llama3.2",
                                  ...) {
   if (!is.data.frame(data)) {
     stop("`data` must be a data.frame.", call. = FALSE)
@@ -52,10 +57,28 @@ create_clinical_chat <- function(data,
 
   # Create the chat
   if (is.null(provider)) {
-    chat_obj <- ellmer::chat(system_prompt = system_prompt, ...)
+    # Use local Ollama provider by default
+    cli::cli_alert_info("Using local Ollama provider (model: {model}). Make sure Ollama is running.")
+    chat_obj <- ellmer::chat_ollama(
+      system_prompt = system_prompt,
+      model = model,
+      ...
+    )
   } else {
     chat_obj <- ellmer::chat(provider, system_prompt = system_prompt, ...)
   }
+
+  # Register clinical tools
+  tools <- clinical_tools(data)
+  for (t in tools) {
+    chat_obj$register_tool(t)
+  }
+
+  # Attach data as an attribute for convenience
+  attr(chat_obj, "clinical_data") <- data
+
+  chat_obj
+}
 
   # Register clinical tools
   tools <- clinical_tools(data)
@@ -79,7 +102,16 @@ clinical_tools <- function(data) {
     tool_summarize(data),
     tool_describe_columns(data),
     tool_count(data),
-    tool_group_summary(data)
+    tool_group_summary(data),
+    tool_histogram(data),
+    tool_barplot(data),
+    tool_boxplot(data),
+    tool_filter(data),
+    tool_demographics(data),
+    tool_ae_summary(data),
+    tool_lab_summary(data),
+    tool_treatment_summary(data),
+    tool_missing_summary(data)
   )
 }
 

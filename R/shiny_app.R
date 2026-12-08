@@ -6,7 +6,7 @@
 #'
 #' @param data A data.frame of clinical data.
 #' @param system_prompt Optional custom system prompt.
-#' @param provider Provider string for ellmer (e.g. "openai/gpt-4o-mini").
+#' @param provider Character. Provider string for ellmer (e.g. "openai/gpt-4o-mini"). Required.
 #' @param title Title shown in the app.
 #' @param ... Additional arguments passed to [shiny::runApp()].
 #'
@@ -15,18 +15,30 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' data <- iris
-#' run_clinchat_app(data, title = "Iris Explorer")
+#' # Launching the app requires a configured LLM provider
+#' if (FALSE) {
+#'   data <- iris[1:20, ]
+#'   run_clinchat_app(
+#'     data,
+#'     title = "Iris Explorer",
+#'     provider = "openai/gpt-4o-mini"
+#'   )
 #' }
 run_clinchat_app <- function(data,
                              system_prompt = NULL,
-                             provider = NULL,
+                             provider = "openai/gpt-4o-mini",
                              title = "Clinical Data Chat",
                              ...) {
   if (!requireNamespace("shiny", quietly = TRUE) ||
       !requireNamespace("shinychat", quietly = TRUE)) {
     stop("Packages 'shiny' and 'shinychat' are required.", call. = FALSE)
+  }
+
+  if (is.null(provider)) {
+    stop(
+      "A provider must be specified. Example: provider = \"openai/gpt-4o-mini\".",
+      call. = FALSE
+    )
   }
 
   ui <- shinychat::chat_ui(

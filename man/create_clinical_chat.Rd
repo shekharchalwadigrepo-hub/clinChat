@@ -10,8 +10,8 @@ create_clinical_chat(data, system_prompt = NULL, provider = NULL, ...)
 \item{system_prompt}{Character. System prompt for the model. Defaults to a
 clinical analyst persona that emphasizes accuracy and privacy.}
 
-\item{provider}{Character or NULL. Provider string for ellmer::chat(),
-e.g. "openai/gpt-4o-mini". If NULL, uses the default from ellmer.}
+\item{provider}{Character. Provider string for ellmer::chat(),
+e.g. "openai/gpt-4o-mini". Required.}
 
 \item{...}{Additional arguments passed to ellmer::chat().}
 }

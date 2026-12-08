@@ -1,3 +1,11 @@
+# clinChat 0.2.0
+
+* Added graphing tools: histogram, bar plot, and boxplot.
+* Added data filtering tool.
+* Added clinical summary tools: demographics, adverse events, laboratory values, treatment arms, and missing data.
+* Improved validation and error handling across tools.
+* Expanded documentation and examples.
+
 # clinChat 0.1.0
 
 * Initial release.
@@ -5,4 +13,3 @@
 * Privacy-focused tools for dataset summarization, column description, counting, and grouped summaries.
 * Shiny integration via shinychat.
 * Basic unit tests with testthat.
-* Examples use `\donttest{}` where an API key is required (per CRAN guidance).

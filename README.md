@@ -2,26 +2,21 @@
 
 **Conversational interfaces for clinical data using Large Language Models in R.**
 
-`clinChat` helps clinical researchers, biostatisticians, and data scientists explore structured clinical datasets through natural language chat interfaces. It is built on the modern R LLM stack (`ellmer` + `shinychat`) and prioritizes privacy: your data stays local; the model only sees tool results you explicitly allow.
+`clinChat` helps clinical researchers, biostatisticians, and data scientists explore structured clinical datasets through natural language chat interfaces. Built on `ellmer` and `shinychat`, it prioritizes privacy: your data stays local; the model only sees tool results you explicitly allow.
 
 ## Features
 
 - Privacy-aware chat with clinical data frames
-- Pre-built tools for summarization, filtering, column description, and basic statistics
+- Pre-built tools for summarization, counting, grouping, filtering, and graphing
+- Clinical-specific tools for demographics and adverse event summaries
 - Ready-to-launch Shiny chat applications
-- Easy integration with `ellmer` providers (OpenAI, Anthropic, local models, etc.)
-- Designed for clinical and pharmaceutical data review workflows
+- Easy integration with ellmer providers (OpenAI, Anthropic, local models, etc.)
+- Improved validation and error handling (version 0.3.0+)
 
 ## Installation
 
 ```r
-# Install dependencies first
-install.packages(c("shiny", "ellmer", "shinychat", "dplyr"))
-
-# Then install this package (once on CRAN or from GitHub)
-# install.packages("clinChat")
-# or
-# remotes::install_github("shekharchalwadigrepo-hub/clinChat")
+install.packages("clinChat")
 ```
 
 ## Quick Start
@@ -29,47 +24,68 @@ install.packages(c("shiny", "ellmer", "shinychat", "dplyr"))
 ```r
 library(clinChat)
 
-# Example 1: Clinical trial data
+# Example clinical trial data
 set.seed(42)
 trial_data <- data.frame(
   subject_id = paste0("S", 1:50),
   age = sample(20:80, 50, replace = TRUE),
   sex = sample(c("M", "F"), 50, replace = TRUE),
   treatment = sample(c("Drug A", "Placebo"), 50, replace = TRUE),
-  response = sample(c("Yes", "No"), 50, replace = TRUE)
+  response = sample(c("Yes", "No"), 50, replace = TRUE),
+  hemoglobin = round(rnorm(50, 13.5, 1.5), 1),
+  ae_term = sample(c("Headache", "Nausea", "Fatigue", "None"), 50, replace = TRUE)
 )
 
+# Create chat — uses local Ollama by default (no API key needed)
 chat <- create_clinical_chat(trial_data)
+
+# Or use a cloud provider
+# chat <- create_clinical_chat(trial_data, provider = "openai/gpt-4o-mini")
+
+# Example questions
 # chat$chat("What is the response rate by treatment?")
-
-# Example 2: Lab values
-lab_data <- data.frame(
-  patient_id = 1:40,
-  age = sample(30:70, 40, replace = TRUE),
-  diagnosis = sample(c("Diabetes", "Hypertension", "None"), 40, replace = TRUE),
-  hba1c = round(rnorm(40, 7.0, 1.2), 1)
-)
-
-chat2 <- create_clinical_chat(lab_data)
-# chat2$chat("How many patients have diabetes? What is their mean HbA1c?")
+# chat$chat("Create a histogram of age")
+# chat$chat("Give me a demographics summary")
+# chat$chat("Summarize the adverse events")
+# chat$chat("Summarize the hemoglobin lab values")
+# chat$chat("Show treatment arm distribution")
+# chat$chat("Which variables have the most missing data?")
 ```
 
 ## Launch a Shiny App
 
 ```r
+# Local Ollama (default)
 run_clinchat_app(trial_data, title = "Trial Data Chat")
+
+# Or with OpenAI
+# run_clinchat_app(trial_data, provider = "openai/gpt-4o-mini")
 ```
+
+## Available Tools
+
+- Dataset summarization
+- Column description
+- Counting and frequency tables
+- Grouped summaries (mean, median, sum)
+- Histogram, bar plot, and boxplot summaries
+- Data filtering
+- Demographics and baseline characteristics
+- Adverse event summaries
+- Laboratory parameter summaries
+- Treatment arm summaries
+- Missing data overview
 
 ## Privacy Notes
 
 - Raw patient-level data is never sent to the LLM by default.
-- Tools return aggregated summaries, counts, or filtered results that you control.
-- Prefer local models (via Ollama or similar) for maximum privacy.
+- Tools return aggregated summaries, counts, or filtered results.
+- The default local Ollama provider keeps everything on your machine.
 - Always review tool outputs before relying on model responses in regulated environments.
 
 ## Development Status
 
-This is an initial release designed to be CRAN-ready. Contributions and feedback are welcome.
+Version 0.2.0 includes local Ollama support, clinical tools, graphing, filtering, and improved error handling. Contributions and feedback are welcome.
 
 ## License
 

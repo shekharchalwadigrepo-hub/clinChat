@@ -15,7 +15,7 @@ run_clinchat_app(
 
 \item{system_prompt}{Optional custom system prompt.}
 
-\item{provider}{Provider string for ellmer (e.g. "openai/gpt-4o-mini").}
+\item{provider}{Character. Provider string for ellmer (e.g. "openai/gpt-4o-mini"). Required.}
 
 \item{title}{Title shown in the app.}
 
@@ -31,11 +31,13 @@ using a large language model. Uses shinychat for the interface and ellmer
 for the model backend.
 }
 \examples{
-# Sample data
-data <- iris[1:20, ]
-
 # Launching the app requires a configured LLM provider
 if (FALSE) {
-  run_clinchat_app(data, title = "Iris Explorer")
+  data <- iris[1:20, ]
+  run_clinchat_app(
+    data,
+    title = "Iris Explorer",
+    provider = "openai/gpt-4o-mini"
+  )
 }
 }
